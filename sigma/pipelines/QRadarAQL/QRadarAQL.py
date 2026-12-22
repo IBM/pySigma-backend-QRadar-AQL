@@ -71,7 +71,7 @@ class HostFieldsValueTransformation(ValueTransformation):
     def apply_value(
             self, field: str, val: SigmaType
     ) -> Optional[Union[SigmaType, Iterable[SigmaType]]]:
-        if field in host_field_mapping and val.contains_special():
+        if field in host_field_mapping and isinstance(val, SigmaString) and val.contains_special():
             if val.startswith(SpecialChars.WILDCARD_MULTI):
                 operator = (
                     'contains' if val.endswith(SpecialChars.WILDCARD_MULTI)

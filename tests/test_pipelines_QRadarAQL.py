@@ -239,6 +239,28 @@ def test_QRadar_wildcard_unstructured_fields_or_condition():
                ]
 
 
+@pytest.mark.parametrize("pipeline", pipelines)
+@pytest.mark.parametrize("selection, expected", [
+    ("DestinationPort: 443", "destinationport=443"),
+    ("DestinationIp|cidr: 192.0.2.0/24", "INCIDR('192.0.2.0/24', destinationip)"),
+])
+def test_qradar_typed_host_fields(pipeline, selection, expected):
+    rules = SigmaCollection.from_yaml(f"""
+        title: Test
+        status: test
+        logsource:
+            category: network_connection
+            product: windows
+        detection:
+            sel:
+                {selection}
+            condition: sel
+    """)
+    assert QRadarAQLBackend(pipeline()).convert(rules) == [
+        f"SELECT * FROM events WHERE devicetype=12 AND {expected}"
+    ]
+
+
 def test_QRadar_host_fields_ipv6_to_cidr():
     for pipeline in pipelines:
         assert QRadarAQLBackend(pipeline()).convert(
